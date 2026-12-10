@@ -36,6 +36,8 @@ final class DragArea: NSView {
 // Filled pixels keep these small controls easy to hit in a click-through clear window.
 final class SolidHitButton: NSButton {
     enum Shape { case square, circle }
+    enum Mark { case none, plus, history }
+    var mark: Mark = .none
     var shape: Shape = .square
     var drawSolid = true { didSet { needsDisplay = true } }
     var fillColor = NSColor.controlAccentColor
@@ -62,6 +64,24 @@ final class SolidHitButton: NSButton {
             path.lineWidth = 1
             path.stroke()
         }
+        let glyph = NSBezierPath()
+        glyph.lineCapStyle = .round
+        switch mark {
+        case .none: return
+        case .plus:
+            glyph.lineWidth = 1.7
+            glyph.move(to: NSPoint(x: rect.midX - 3, y: rect.midY))
+            glyph.line(to: NSPoint(x: rect.midX + 3, y: rect.midY))
+            glyph.move(to: NSPoint(x: rect.midX, y: rect.midY - 3))
+            glyph.line(to: NSPoint(x: rect.midX, y: rect.midY + 3))
+        case .history:
+            glyph.lineWidth = 1
+            glyph.move(to: NSPoint(x: rect.midX, y: rect.midY + 3))
+            glyph.line(to: NSPoint(x: rect.midX, y: rect.midY))
+            glyph.line(to: NSPoint(x: rect.midX + 2.5, y: rect.midY - 1.5))
+        }
+        color.setStroke()
+        glyph.stroke()
     }
 }
 
@@ -97,8 +117,8 @@ final class ChatApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFi
             item?.button?.toolTip = "leanGPT · " + statusMessage
         }
     }
-    private var reset: NSButton!
-    private var historyButton: FilledIconButton!
+    private var reset: SolidHitButton!
+    private var historyButton: SolidHitButton!
     private let historyPopover = NSPopover()
     private var historyOverlay: ChatHistoryList?
     private var historyMouseMonitor: Any?
@@ -310,13 +330,21 @@ final class ChatApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFi
 
         let dragArea = DragArea()
         dragArea.toolTip = "Zum Verschieben ziehen"
-        reset = NSButton(image: NSImage(systemSymbolName: "plus", accessibilityDescription: "Neuer Chat")!, target: self, action: #selector(newChat))
+        reset = SolidHitButton()
+        reset.shape = .circle; reset.mark = .plus; reset.outlines = true
+        reset.fillColor = accent
+        reset.target = self; reset.action = #selector(newChat)
+        reset.setAccessibilityLabel("Neuer Chat")
         reset.isBordered = false
         reset.contentTintColor = accent
         reset.toolTip = "Neuer Chat"
         reset.widthAnchor.constraint(equalToConstant: 22).isActive = true
         reset.heightAnchor.constraint(equalToConstant: 22).isActive = true
-        historyButton = FilledIconButton(image: NSImage(systemSymbolName: "clock.arrow.circlepath", accessibilityDescription: "Bisherige Chats")!, target: self, action: #selector(showHistory))
+        historyButton = SolidHitButton()
+        historyButton.shape = .circle; historyButton.mark = .history; historyButton.outlines = true
+        historyButton.fillColor = accent
+        historyButton.target = self; historyButton.action = #selector(showHistory)
+        historyButton.setAccessibilityLabel("Bisherige Chats")
         historyButton.isBordered = false
         historyButton.contentTintColor = accent
         historyButton.toolTip = "Bisherige Chats öffnen"
@@ -346,7 +374,7 @@ final class ChatApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFi
         attachmentImage.imageScaling = .scaleProportionallyUpOrDown
         attachmentImage.isHidden = true
         attachmentImage.toolTip = "Bildschirmbild wird mit deiner nächsten Nachricht gesendet. Zum Entfernen erneut auf das Monitor-Symbol klicken."
-        let top = NSStackView(views: [dragArea, transparency, folder, attachmentImage, capture, historyButton, reset])
+        let top = NSStackView(views: [dragArea, attachmentImage, capture, folder, transparency, historyButton, reset])
         top.orientation = .horizontal; top.spacing = 7; top.alignment = .centerY
         dragArea.heightAnchor.constraint(equalTo: top.heightAnchor).isActive = true
         dragArea.widthAnchor.constraint(greaterThanOrEqualToConstant: 16).isActive = true
@@ -613,9 +641,8 @@ final class ChatApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFi
         reset.isBordered = false
         if !enabled { input.bezelStyle = .roundedBezel }
         folder.fillsInterior = enabled
-        historyButton.fillsInterior = enabled
         transparency.outlines = true
-        transparency.drawSolid = enabled
+        transparency.drawSolid = true
         transparency.image = enabled ? nil : NSImage(systemSymbolName: "circle.lefthalf.filled", accessibilityDescription: "Transparenter Modus")
         transparency.toolTip = enabled ? "Transparenter Modus aus · Normalen Hintergrund wiederherstellen" : "Transparenter Modus ein · Hintergrund, Rand und Fensterknöpfe ausblenden"
         transparencyMenu.state = enabled ? .on : .off
