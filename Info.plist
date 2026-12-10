@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>leanGPT</string>
+<key>CFBundleIdentifier</key><string>local.screenchat.app</string>
+<key>CFBundleName</key><string>leanGPT</string>
+<key>CFBundleDisplayName</key><string>leanGPT</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.6.3</string>
+<key>CFBundleVersion</key><string>17</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+<key>LSUIElement</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSScreenCaptureUsageDescription</key><string>Auf deinen Klick wird einmalig der gesamte Bildschirm aufgenommen und mit deiner nächsten Frage an Codex gesendet. Bei mehreren Displays wird das Display mit dem Chatfenster verwendet.</string>
+</dict></plist>
