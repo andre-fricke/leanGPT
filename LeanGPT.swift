@@ -180,7 +180,7 @@ final class ChatApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFi
                     guard let bitmap = button.bitmapImageRepForCachingDisplay(in: button.bounds) else { exit(1) }
                     button.cacheDisplay(in: button.bounds, to: bitmap)
                     let alpha = bitmap.colorAt(x: bitmap.pixelsWide / 2, y: bitmap.pixelsHigh / 2)?.alphaComponent ?? 0
-                    guard alpha >= 0.3 && alpha <= 0.5 else {
+                    guard alpha >= 0.3 && alpha <= (button === self.inputFocus ? 0.6 : 0.5) else {
                         fputs("Filled control check failed\n", stderr); exit(1)
                     }
                 }
@@ -413,6 +413,9 @@ final class ChatApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSTextFi
         inputFocus.font = input.font
         inputFocus.shape = .square
         inputFocus.fillColor = accent
+        inputFocus.contentTintColor = accent
+        // Match the visual weight of the outlined toolbar icons without adding a border.
+        inputFocus.fillOpacity = 0.55
         inputFocus.isBordered = false
         inputFocus.target = self; inputFocus.action = #selector(focusInput)
         inputFocus.setAccessibilityLabel("Chat-Eingabe fokussieren")
